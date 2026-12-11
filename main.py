@@ -139,7 +139,7 @@ def _engine(args):
 
 def course(args) -> None:
     """Build the 3D viewer with the grassland, desert and island maps and their 20 preset paths."""
-    from robotnav.scene3d import map_scene, write_viewer
+    from robotnav.scene3d import map_scene, write_scene_json, write_viewer
     from robotnav.terrain import THEMES, solvable_map
 
     OUT.mkdir(exist_ok=True)
@@ -148,6 +148,7 @@ def course(args) -> None:
     out = write_viewer(maps, OUT / "course_3d.html", scenes=scenes)
     site = write_viewer(maps, ROOT / "docs" / "index.html", scenes=scenes, site_url=PAGES_URL)   # the live demo
     (site.parent / ".nojekyll").touch()             # GitHub Pages: serve the files as they are
+    web = write_scene_json(maps, ROOT / "web" / "public" / "scene.json", scenes=scenes)   # the React viewer's data
     for t, sc in zip(maps, scenes):
         ps = sc["presets"]
         longer = [p["short_time"] / p["time"] - 1 for p in ps]
@@ -155,6 +156,7 @@ def course(args) -> None:
               f"shortest route takes {min(longer):.0%} to {max(longer):.0%} longer than the quickest")
     print(f"\n3D viewer: {out.resolve()}  (open in a browser)")
     print(f"Live demo page (GitHub Pages serves docs/): {site.resolve()}")
+    print(f"React viewer's data (web/): {web.resolve()}")
     print("List a map's paths with: python main.py paths --map grassland")
 
 

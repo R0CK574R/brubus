@@ -249,6 +249,17 @@ def vision_scene(maps: list[Terrain]) -> dict:
     )
 
 
+def write_scene_json(maps: list[Terrain], out: str | Path, scenes: list[dict] | None = None) -> Path:
+    """Write the maps and costs the React viewer (web/) loads, as JSON: the same numbers the classic page carries,
+    so its TypeScript planners plan exactly as Python does. The AI and camera modes' data aren't ported yet."""
+    scene = dict(cost=dict(uphill=maps[0].uphill_penalty, cell=maps[0].cell_size, short_tie=SHORTEST_TIE), air=AIR,
+                 sense=SENSE, maps=scenes if scenes is not None else [map_scene(t) for t in maps])
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(scene, separators=(",", ":")))
+    return out
+
+
 TITLE = "Rover Hill Course"
 DESCRIPTION = ("A rover finds the quickest path over hilly terrain: five pathfinding algorithms raced in 3D, "
                "the search replayed side by side, D* Lite re-planning with a limited sensor, and a drone that flies "

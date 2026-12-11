@@ -1,4 +1,6 @@
-from robotnav.scene3d import write_viewer
+import json
+
+from robotnav.scene3d import map_scene, write_scene_json, write_viewer
 from robotnav.terrain import solvable_map
 
 
@@ -334,3 +336,14 @@ def test_viewer_has_the_camera_mode(tmp_path):
     assert "width: lens, band: bandOpen };" in page            # value rule (its link word), the band it looks for
     assert 'id="ey-guess"' in page and 'w === "guess"' in page and 'w === "noguess"' in page   # stage 4g: the guess
     assert "function eyesGuess(" in page and "} else if (bt.a > 0.06) {" in page              # (and its tint)
+
+
+def test_react_viewer_gets_the_maps_as_json(tmp_path):
+    t = solvable_map("grassland", seed=3, size=48)
+    scene = json.loads(write_scene_json([t], tmp_path / "web" / "public" / "scene.json",
+                                        scenes=[map_scene(t)]).read_text())
+    assert set(scene) == {"cost", "air", "sense", "maps"}
+    m = scene["maps"][0]
+    assert m["key"] == "grassland" and len(m["heights"]) == m["rows"] * m["cols"] == 48 * 48
+    assert m["heights"] == [float(v) for v in t.height.ravel()]      # exact, so the TypeScript planners match Python
+    assert m["presets"] and m["towers"]                             # the paths and the watchtowers
