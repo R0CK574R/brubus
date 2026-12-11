@@ -57,6 +57,14 @@ what the network makes of it, his map filling in as he drives, and the obstacles
 
 ![Watch the search on the desert: Dijkstra (left) spreads out evenly while A* (right) heads for the finish; both find the same 2:25 route, but A* searches 2.5 times fewer cells](docs/search.gif)
 
+## The React viewer (in progress)
+
+The viewer is moving off a single hand-written Three.js page onto **React, TypeScript and React Three Fiber**
+([`web/`](web/README.md)): the scene and the panels as components, one typed store, and three.js r187 from npm.
+Its TypeScript planners give Python's routes and times on all 60 preset trips, bit for bit (CI checks it). It already
+draws the three maps, the preset paths, the planner race and Bruce's drive; the other modes move over next, and the
+live demo switches once they have. Try it with `cd web && npm install && npm run dev`.
+
 ## Show it to someone
 
 - **The live demo** (https://r0ck574r.github.io/brubus/) is the same page as `output/course_3d.html`,
